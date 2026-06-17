@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1">
+
+<title>Survival Panjat Tebing</title>
+
+<style>
+
+body{
+margin:0;
+overflow:hidden;
+background:#87ceeb;
+font-family:Arial;
+}
+
+#game{
+width:100%;
+max-width:420px;
+height:100vh;
+margin:auto;
+position:relative;
+overflow:hidden;
+background:linear-gradient(#87ceeb,#dff7ff);
+}
+
+#wall{
+position:absolute;
+width:100%;
+height:2200px;
+bottom:0;
+background:linear-gradient(
+90deg,
+#777,
+#999,
+#777
+);
+}
+
+.platform{
+position:absolute;
+width:120px;
+height:15px;
+background:#5f3b1d;
+border-radius:10px;
+}
+
+#player{
+
+position:absolute;
+
+width:45px;
+height:65px;
+
+bottom:20px;
+left:180px;
+
+z-index:10;
+}
+
+.head{
+
+width:22px;
+height:22px;
+
+background:#f4c7a1;
+
+border-radius:50%;
+
+margin:auto;
+}
+
+.body{
+
+width:24px;
+height:28px;
+
+background:#ff3b30;
+
+margin:auto;
+
+border-radius:6px;
+}
+
+.legs{
+
+display:flex;
+justify-content:center;
+gap:5px;
+}
+
+.leg{
+
+width:8px;
+height:15px;
+
+background:black;
+
+border-radius:5px;
+}
+
+.armLeft,
+.armRight{
+
+position:absolute;
+
+width:7px;
+height:20px;
+
+background:#f4c7a1;
+
+top:26px;
+}
+
+.armLeft{
+
+left:5px;
+
+transform:rotate(30deg);
+}
+
+.armRight{
+
+right:5px;
+
+transform:rotate(-30deg);
+}
+
+.rock{
+
+width:35px;
+height:35px;
+
+background:#555;
+
+border-radius:50%;
+
+position:absolute;
+}
+
+#ui{
+
+position:absolute;
+
+top:15px;
+left:15px;
+
+font-size:24px;
+
+font-weight:bold;
+
+z-index:50;
+}
+
+#message{
+
+position:absolute;
+
+top:50%;
+left:50%;
+
+transform:translate(-50%,-50%);
+
+font-size:40px;
+
+font-weight:bold;
+
+display:none;
+
+z-index:100;
+}
+
+#controls{
+
+position:absolute;
+
+bottom:30px;
+
+width:100%;
+
+display:flex;
+
+justify-content:space-between;
+
+padding:0 20px;
+
+box-sizing:border-box;
+
+z-index:100;
+}
+
+.controlLeft{
+
+display:flex;
+
+gap:15px;
+}
+
+.btn{
+
+width:70px;
+height:70px;
+
+border-radius:50%;
+
+border:none;
+
+font-size:35px;
+
+background:white;
+
+box-shadow:0 0 15px black;
+
+font-weight:bold;
+
+}
+
+.btn:active{
+
+transform:scale(.9);
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+<div id="ui">
+
+❤️ <span id="life">6</span>
+
+</div>
+
+<div id="message"></div>
+
+<div id="wall">
+
+<div class="platform" style="left:50px;top:2000px"></div>
+<div class="platform" style="left:230px;top:1850px"></div>
+
+<div class="platform" style="left:70px;top:1700px"></div>
+
+<div class="platform" style="left:250px;top:1550px"></div>
+
+<div class="platform" style="left:90px;top:1400px"></div>
+
+<div class="platform" style="left:250px;top:1250px"></div>
+
+<div class="platform" style="left:80px;top:1100px"></div>
+
+<div class="platform" style="left:250px;top:950px"></div>
+
+<div class="platform" style="left:100px;top:800px"></div>
+
+<div class="platform" style="left:250px;top:650px"></div>
+
+<div class="platform" style="left:120px;top:500px"></div>
+
+<div class="platform" style="left:250px;top:350px"></div>
+
+</div>
+
+<div id="player">
+
+<div class="head"></div>
+
+<div class="armLeft"></div>
+
+<div class="armRight"></div>
+
+<div class="body"></div>
+
+<div class="legs">
+
+<div class="leg"></div>
+
+<div class="leg"></div>
+
+</div>
+
+</div>
+
+<div id="controls">
+
+<div class="controlLeft">
+
+<button class="btn" id="left">⬅️</button>
+
+<button class="btn" id="right">➡️</button>
+
+</div>
+
+<button class="btn" id="jump">⬆️</button>
+
+</div>
+
+</div>
+
+<script>
+
+const player=document.getElementById("player");
+
+let x=180;
+
+let y=20;
+
+let vy=0;
+
+let gravity=.5;
+
+let life=6;
+
+let over=false;
+
+let moveLeft=false;
+
+let moveRight=false;
+
+function update(){
+
+if(over)return;
+
+if(moveLeft)x-=5;
+
+if(moveRight)x+=5;
+
+if(x<0)x=0;
+
+if(x>375)x=375;
+
+vy+=gravity;
+
+y-=vy;
+
+if(y<20){
+
+y=20;
+
+vy=0;
+
+}
+
+player.style.left=x+"px";
+
+player.style.bottom=y+"px";
+
+if(y>1900){
+
+win();
+
+}
+
+}
+
+setInterval(update,20);
+
+function jump(){
+
+if(vy===0){
+
+vy=-12;
+
+}
+
+}
+
+document.getElementById("left").ontouchstart=()=>moveLeft=true;
+
+document.getElementById("left").ontouchend=()=>moveLeft=false;
+
+document.getElementById("right").ontouchstart=()=>moveRight=true;
+
+document.getElementById("right").ontouchend=()=>moveRight=false;
+
+document.getElementById("jump").onclick=jump;
+
+function rock(){
+
+if(over)return;
+
+let r=document.createElement("div");
+
+r.className="rock";
+
+let rx=Math.random()*380;
+
+r.style.left=rx+"px";
+
+r.style.top="-40px";
+
+document.getElementById("game").appendChild(r);
+
+let pos=-40;
+
+let f=setInterval(()=>{
+
+pos+=6;
+
+r.style.top=pos+"px";
+
+let py=window.innerHeight-y-65;
+
+if(
+
+rx<x+40 &&
+
+rx+35>x &&
+
+pos<py+50 &&
+
+pos+35>py
+
+){
+
+life--;
+
+document.getElementById("life").innerHTML=life;
+
+r.remove();
+
+clearInterval(f);
+
+if(life<=0){
+
+lose();
+
+}
+
+}
+
+if(pos>900){
+
+r.remove();
+
+clearInterval(f);
+
+}
+
+},25);
+
+}
+
+setInterval(rock,1500);
+
+function win(){
+
+over=true;
+
+let m=document.getElementById("message");
+
+m.style.display="block";
+
+m.innerHTML="🏆 MENANG";
+
+}
+
+function lose(){
+
+over=true;
+
+let m=document.getElementById("message");
+
+m.style.display="block";
+
+m.innerHTML="💀 GAME OVER";
+
+}
+
+</script>
+
+</body>
+  </html>
